@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#1b1138" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>سما لينا إحنا الاتنين</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100dvh;
+      overscroll-behavior: none;
+    }
+    body {
+      background: linear-gradient(180deg, #1b1138 0%, #3a1c5a 55%, #7b3b68 100%);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: max(16px, env(safe-area-inset-top)) 16px max(24px, env(safe-area-inset-bottom));
+      text-align: center;
+      overflow-x: hidden;
+      position: relative;
+      touch-action: manipulation;
+    }
+    #bgStars {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+    .screen {
+      display: none;
+      width: 100%;
+      max-width: 430px;
+      position: relative;
+      z-index: 1;
+    }
+    .screen.active { display: block; }
+    .moon { font-size: clamp(56px, 16vw, 72px); margin: 16px 0; line-height: 1; }
+    h1 { font-size: clamp(24px, 6.8vw, 30px); margin: 0 0 12px; line-height: 1.3; }
+    input {
+      width: 100%;
+      min-height: 50px;
+      padding: 13px 18px;
+      border-radius: 999px;
+      border: none;
+      font-size: 16px;
+      text-align: center;
+      outline: none;
+      margin: 16px 0 12px;
+      background: #fff;
+      color: #241633;
+    }
+    button {
+      background: #f2be5c;
+      color: #241633;
+      border: none;
+      min-height: 46px;
+      padding: 12px 26px;
+      border-radius: 999px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    button:active { transform: scale(0.97); }
+    .ghost-btn {
+      background: rgba(255, 255, 255, 0.16);
+      color: #fff;
+      min-height: 38px;
+      padding: 7px 14px;
+      font-size: 13px;
+      margin-top: 10px;
+    }
+    .error { color: #ffb4b4; min-height: 28px; margin-top: 10px; font-size: 15px; }
+    .hint { color: #ffe08a; min-height: 22px; font-size: 14px; }
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .top-actions {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+    .counter { opacity: 0.92; font-size: 17px; font-weight: 600; }
+    .sky-wrap {
+      position: relative;
+      width: min(320px, 86vw);
+      aspect-ratio: 320 / 290;
+      margin: 0 auto 14px;
+    }
+    svg { width: 100%; height: 100%; overflow: visible; }
+    .heart-fill {
+      fill: rgba(160, 45, 95, 0.45);
+      opacity: 0;
+      transition: opacity 0.8s ease;
+    }
+    .heart-fill.show { opacity: 1; }
+    .line {
+      stroke: #f6c85f;
+      stroke-width: 2.2;
+      stroke-dasharray: 100;
+      stroke-dashoffset: 100;
+      transition: stroke-dashoffset 0.6s ease;
+    }
+    .line.lit { stroke-dashoffset: 0; }
+    .star-btn {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      background: none;
+      border-radius: 50%;
+      min-width: 44px;
+      min-height: 44px;
+      padding: 0;
+      display: grid;
+      place-items: center;
+      font-size: clamp(28px, 8vw, 34px);
+      line-height: 1;
+      color: rgba(255, 255, 255, 0.28);
+      transition: transform 0.25s ease, color 0.35s ease, filter 0.35s ease;
+    }
+    .star-btn.lit {
+      color: #ffd166;
+      filter: drop-shadow(0 0 10px rgba(255, 209, 102, 0.9));
+      transform: translate(-50%, -50%) scale(1.15);
+    }
+    .memory-img {
+      width: 100%;
+      max-height: 185px;
+      object-fit: cover;
+      border-radius: 16px;
+      margin-bottom: 10px;
+      display: none;
+    }
+    .message {
+      min-height: 64px;
+      font-size: clamp(17px, 4.8vw, 20px);
+      line-height: 1.55;
+      margin: 8px 0 14px;
+      padding: 0 4px;
+    }
+    .finale { display: none; margin-top: 10px; }
+    .finale.show { display: block; }
+    .choices {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
+      align-items: center;
+      margin-top: 12px;
+      min-height: 120px;
+      padding: 12px;
+      border-radius: 20px;
+      position: relative;
+      overflow: visible;
+    }
+    #noBtn {
+      background: rgba(255, 255, 255, 0.22);
+      color: #fff;
+      transition: transform 0.18s ease-out;
+    }
+    .final-wish {
+      display: none;
+      font-size: clamp(20px, 5.8vw, 24px);
+      font-weight: 700;
+      margin-top: 12px;
+      color: #ffe08a;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="bgStars"></canvas>
+  <audio id="bgSong" src="song.mp3" loop preload="metadata"></audio>
+
+  <section id="lockScreen" class="screen active">
+    <h1>في سما معمولة<br />لينا إحنا الاتنين</h1>
+    <div class="moon">🌙</div>
+    <input id="passInput" type="password" inputmode="numeric" pattern="[0-9]*" autocomplete="off" placeholder="الباسورد" />
+    <button id="unlockBtn" type="button">افتحي السما</button>
+    <div><button id="hintBtn" class="ghost-btn" type="button">نسيتي الباسورد؟</button></div>
+    <div id="hintMsg" class="hint"></div>
+    <div id="errorMsg" class="error"></div>
+  </section>
+
+  <section id="skyScreen" class="screen">
+    <div class="top-bar">
+      <div id="counter" class="counter">0 من 10</div>
+      <div class="top-actions">
+        <button id="musicBtn" class="ghost-btn" type="button" style="margin-top:0;">🔊</button>
+        <button id="resetBtn" class="ghost-btn" type="button" style="margin-top:0;">↺ إعادة</button>
+      </div>
+    </div>
+    <h1>نوّري نجومنا</h1>
+
+    <div class="sky-wrap">
+      <svg id="constellationSvg" viewBox="0 0 320 290">
+        <polygon id="heartPoly" class="heart-fill" points="" />
+        <g id="linesGroup"></g>
+      </svg>
+      <div id="starsLayer"></div>
+    </div>
+
+    <img id="memoryImg" class="memory-img" alt="ذكرى" />
+    <div id="messageBox" class="message">دوسي على أي نجمة</div>
+
+    <div id="finaleBox" class="finale">
+      <div>من بين كل النجوم، اخترتك إنتي ❤️</div>
+      <div style="margin-top:8px;">سنة 2027 لينا سوا؟</div>
+      <div id="choicesBox" class="choices">
+        <button class="choice-btn" type="button">أكيد</button>
+        <button class="choice-btn" type="button">طبعًا</button>
+        <button id="noBtn" type="button">لأ</button>
+      </div>
+      <div id="finalWish" class="final-wish">كل سنة وإحنا سوا ❤️</div>
+    </div>
+  </section>
+
+  <script>
+    const PASSWORD = "4";
+    const PASSWORD_HINT = "تلميح: اليوم اللي شوفنا فيه بعض ✨";
+    const STORAGE_KEY = "sky_mobile_v1";
+
+    const MESSAGES = [
+      "أول مرة اتكلمنا، مكنتش أعرف إنك هتبقي يومي كله",
+      "ضحكتك بتصلّح أي يوم وحش",
+      "بحب إنك فاكرة تفاصيلِي الصغيرة",
+      "حتى سكوتنا سوا حلو",
+      "إنتي أول حد عايز أحكيله",
+      "معاكي بحس إني في بيتي",
+      "خناقاتنا بتخلص، وإحنا لأ",
+      "بفرح لما اسمك يظهر على موبايلي",
+      "عايز أعمل معاكي ذكريات أكتر",
+      "ولو الزمن رجع، هختارك تاني"
+    ];
+    const IMAGES = ["", "", "", "", "", "", "", "", "", ""];
+
+    const STARS = [
+      { x: 160, y: 82 },
+      { x: 215, y: 45 },
+      { x: 275, y: 65 },
+      { x: 295, y: 125 },
+      { x: 255, y: 185 },
+      { x: 160, y: 255 },
+      { x: 65,  y: 185 },
+      { x: 25,  y: 125 },
+      { x: 45,  y: 65 },
+      { x: 105, y: 45 }
+    ];
+
+    const canvas = document.getElementById("bgStars");
+    const ctx = canvas.getContext("2d");
+    let dots = [];
+    function resizeBg() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      canvas.width = Math.floor(w * dpr);
+      canvas.height = Math.floor(h * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      dots = Array.from({ length: 50 }, () => ({
+        x: Math.random() * w,
+        y: Math.random() * h,
+        r: Math.random() * 1.6 + 0.5,
+        v: Math.random() * 0.28 + 0.1,
+        p: Math.random() * Math.PI * 2
+      }));
+    }
+    resizeBg();
+    window.addEventListener("resize", resizeBg);
+    (function animBg() {
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      ctx.clearRect(0, 0, w, h);
+      for (const d of dots) {
+        d.y -= d.v;
+        if (d.y < 0) { d.y = h; d.x = Math.random() * w; }
+        d.p += 0.03;
+        ctx.fillStyle = `rgba(255, 235, 185, ${0.25 + 0.5 * Math.abs(Math.sin(d.p))})`;
+        ctx.beginPath();
+        ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      requestAnimationFrame(animBg);
+    })();
+
+    const lockScreen = document.getElementById("lockScreen");
+    const skyScreen = document.getElementById("skyScreen");
+    const passInput = document.getElementById("passInput");
+    const unlockBtn = document.getElementById("unlockBtn");
+    const errorMsg = document.getElementById("errorMsg");
+    const bgSong = document.getElementById("bgSong");
+    const musicBtn = document.getElementById("musicBtn");
+
+    function startMusic() {
+      if (!bgSong) return;
+      bgSong.play().then(() => {
+        musicBtn.textContent = "🔊";
+      }).catch(() => {
+        musicBtn.textContent = "🔇";
+      });
+    }
+
+    musicBtn.addEventListener("click", () => {
+      if (bgSong.paused) {
+        bgSong.play().then(() => { musicBtn.textContent = "🔊"; }).catch(() => {});
+      } else {
+        bgSong.pause();
+        musicBtn.textContent = "🔇";
+      }
+    });
+
+    document.getElementById("hintBtn").addEventListener("click", () => {
+      document.getElementById("hintMsg").textContent = PASSWORD_HINT;
+    });
+
+    function unlock() {
+      if (passInput.value.trim() === PASSWORD) {
+        lockScreen.classList.remove("active");
+        skyScreen.classList.add("active");
+        errorMsg.textContent = "";
+        startMusic();
+      } else {
+        errorMsg.textContent = "الباسورد غلط ي بكبوزه 😜😂";
+      }
+    }
+    unlockBtn.addEventListener("click", unlock);
+    passInput.addEventListener("keydown", (e) => { if (e.key === "Enter") unlock(); });
+
+    const starsLayer = document.getElementById("starsLayer");
+    const linesGroup = document.getElementById("linesGroup");
+    const heartPoly = document.getElementById("heartPoly");
+    const counterEl = document.getElementById("counter");
+    const messageBox = document.getElementById("messageBox");
+    const memoryImg = document.getElementById("memoryImg");
+    const finaleBox = document.getElementById("finaleBox");
+
+    heartPoly.setAttribute("points", STARS.map(s => `${s.x},${s.y}`).join(" "));
+
+    let lit = new Array(STARS.length).fill(false);
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+      if (Array.isArray(saved) && saved.length === STARS.length) {
+        lit = saved.map(Boolean);
+      }
+    } catch {}
+
+    const lineEls = [];
+    const starBtns = [];
+
+    for (let i = 0; i < STARS.length; i++) {
+      const a = STARS[i];
+      const b = STARS[(i + 1) % STARS.length];
+      const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+      line.setAttribute("x1", a.x);
+      line.setAttribute("y1", a.y);
+      line.setAttribute("x2", b.x);
+      line.setAttribute("y2", b.y);
+      line.setAttribute("pathLength", "100");
+      line.classList.add("line");
+      linesGroup.appendChild(line);
+      lineEls.push(line);
+    }
+
+    function renderStars(idx = null) {
+      let count = 0;
+      STARS.forEach((_, i) => {
+        if (lit[i]) { count++; starBtns[i].classList.add("lit"); }
+        else starBtns[i].classList.remove("lit");
+      });
+      counterEl.textContent = `${count} من ${STARS.length}`;
+      for (let i = 0; i < STARS.length; i++) {
+        const next = (i + 1) % STARS.length;
+        if (lit[i] && lit[next]) lineEls[i].classList.add("lit");
+        else lineEls[i].classList.remove("lit");
+      }
+      if (idx !== null) {
+        messageBox.textContent = MESSAGES[idx] || "";
+        if (IMAGES[idx]) { memoryImg.src = IMAGES[idx]; memoryImg.style.display = "block"; }
+        else memoryImg.style.display = "none";
+      }
+      if (count === STARS.length) {
+        heartPoly.classList.add("show");
+        finaleBox.classList.add("show");
+      } else {
+        heartPoly.classList.remove("show");
+        finaleBox.classList.remove("show");
+      }
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(lit)); } catch {}
+    }
+
+    STARS.forEach((star, idx) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "star-btn";
+      btn.textContent = "★";
+      btn.style.left = `${(star.x / 320) * 100}%`;
+      btn.style.top = `${(star.y / 290) * 100}%`;
+      btn.addEventListener("click", () => {
+        if (!lit[idx]) lit[idx] = true;
+        renderStars(idx);
+      });
+      starsLayer.appendChild(btn);
+      starBtns.push(btn);
+    });
+    renderStars();
+
+    const choicesBox = document.getElementById("choicesBox");
+    const noBtn = document.getElementById("noBtn");
+
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      lit = new Array(STARS.length).fill(false);
+      try { localStorage.removeItem(STORAGE_KEY); } catch {}
+      memoryImg.style.display = "none";
+      messageBox.textContent = "دوسي على أي نجمة";
+      document.getElementById("finalWish").style.display = "none";
+      noBtn.style.transform = "";
+      renderStars();
+    });
+
+    document.querySelectorAll(".choice-btn").forEach((b) => {
+      b.addEventListener("click", () => {
+        document.getElementById("finalWish").style.display = "block";
+      });
+    });
+
+    function dodge() {
+      const boxRect = choicesBox.getBoundingClientRect();
+      const btnRect = noBtn.getBoundingClientRect();
+      const maxX = Math.max(24, (boxRect.width - btnRect.width) / 2 - 8);
+      const maxY = Math.max(16, (boxRect.height - btnRect.height) / 2 - 6);
+      const dx = (Math.random() * maxX * 2 - maxX).toFixed(0);
+      const dy = (Math.random() * maxY * 2 - maxY).toFixed(0);
+      noBtn.style.transform = `translate(${dx}px, ${dy}px)`;
+    }
+    noBtn.addEventListener("mouseenter", dodge);
+    noBtn.addEventListener("touchstart", (e) => { e.preventDefault(); dodge(); }, { passive: false });
+  </script>
+</body>
+</html>
